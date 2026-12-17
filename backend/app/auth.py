@@ -1,12 +1,8 @@
+
 # backend/app/auth.py
-from passlib.context import CryptContext
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+"""Compatibility imports for existing authentication routes."""
 
+from .security import hash_password, verify_password
 
-def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
-
-
-def verify_password(plain: str, hashed: str) -> bool:
-    return pwd_context.verify(plain, hashed)
+__all__ = ["hash_password", "verify_password"]

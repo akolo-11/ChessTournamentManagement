@@ -11,8 +11,8 @@ TournamentStatus = Literal["draft", "registration", "active", "finished"]
 MatchResult = Literal["1-0", "0-1", "½-½", "*", "bye"]
 
 
-# time_control
-class time_control(BaseModel):
+# TimeControl
+class TimeControl(BaseModel):
     base_minutes: int = Field(..., ge=1, le=300)
     increment_seconds: int = Field(0, ge=0, le=300)
     label: str | None = None
@@ -21,6 +21,7 @@ class time_control(BaseModel):
 # Player
 class PlayerCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=200)
+    fide_id: int | None = Field(None, gt=0)
     rating: int = Field(0, ge=0, le=4000)
     federation: str = Field("", max_length=10)
 
@@ -29,6 +30,7 @@ class PlayerOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str
     name: str
+    fide_id: int | None
     rating: int
     federation: str
     is_active: bool
@@ -55,7 +57,7 @@ class RoundOut(BaseModel):
     number: int
     status: str
     announced_at: datetime | None
-    matches: list[MatchOut] = []
+    matches: list[MatchOut] = Field(default_factory=list)
 
 
 # Tournament
@@ -65,7 +67,7 @@ class TournamentCreate(BaseModel):
     start_date: date
     end_date: date | None = None
     start_time: time | None = None
-    time_control: time_control
+    time_control: TimeControl
     location: str = Field("", max_length=200)
     total_rounds: int = Field(..., ge=1, le=30)
     max_players: int | None = Field(None, ge=2)
@@ -84,7 +86,7 @@ class TournamentListOut(BaseModel): # for listing
     location: str
     total_rounds: int
     players_count: int = 0
-    time_control: time_control
+    time_control: TimeControl
     registration_url: str | None = Field(None, max_length=500)
 
 
@@ -101,7 +103,8 @@ class TournamentOut(BaseModel): # for full view
     total_rounds: int
     max_players: int | None
     use_rating: bool
-    time_control: time_control
+    time_control: TimeControl
+    judges: list[UserOut] = Field(default_factory=list)
     players: list[PlayerOut] = []
     rounds: list[RoundOut] = []
     registration_url: str | None = Field(None, max_length=500)
