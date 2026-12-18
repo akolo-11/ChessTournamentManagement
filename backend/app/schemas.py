@@ -88,6 +88,7 @@ class TournamentListOut(BaseModel): # for listing
     players_count: int = 0
     time_control: TimeControl
     registration_url: str | None = Field(None, max_length=500)
+    judges: list[UserOut] = Field(default_factory=list)
 
 
 class TournamentOut(BaseModel): # for full view

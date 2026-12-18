@@ -182,3 +182,17 @@ def create_judge(
     except Exception:
         db.rollback()
         raise
+
+@router.get(
+    "/judges",
+    response_model=list[schemas.UserOut],
+)
+def list_judges(
+    db: Session = Depends(get_db),
+    _: models.User = Depends(require_admin),
+):
+    return db.scalars(
+        select(models.User)
+        .where(models.User.role == "judge")
+        .order_by(models.User.username)
+    ).all()

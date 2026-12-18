@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Alert, Button, Stack, Snackbar, Typography, Select } from '@mui/material';
+import { Alert, Button, Stack, Snackbar } from '@mui/material';
 import { api } from '../../api/client';
+import { useAuth } from '../../hooks/useAuth';
 import type { Tournament } from '../../types';
 
 interface Props {
@@ -8,13 +9,26 @@ interface Props {
   onRefetch: () => void;
 }
 
-export default function TournamentActions({ tournament, onRefetch }: Props) {
+export default function TournamentActions({
+  tournament,
+  onRefetch,
+}: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { user, isAdmin } = useAuth();
+
+  const isAssignedJudge =
+    user?.role === 'judge' &&
+    (tournament.judges ?? []).some(
+      (judge) => judge.id === user.id,
+    );
+
+  const canManageTournament = isAdmin || isAssignedJudge;
 
   const run = async (fn: () => Promise<unknown>) => {
     setBusy(true);
     setError(null);
+
     try {
       await fn();
       onRefetch();
@@ -25,8 +39,12 @@ export default function TournamentActions({ tournament, onRefetch }: Props) {
     }
   };
 
-  const canStart = tournament.status === 'registration';
-  const canFinish = tournament.status === 'active';
+  const canStart =
+    canManageTournament && tournament.status === 'registration';
+
+  const canFinish =
+    canManageTournament && tournament.status === 'active';
+
   const isFinished = tournament.status === 'finished';
 
   return (
@@ -35,7 +53,9 @@ export default function TournamentActions({ tournament, onRefetch }: Props) {
         <Button
           variant="contained"
           disabled={busy}
-          onClick={() => run(() => api.startTournament(tournament.id))}
+          onClick={() =>
+            run(() => api.startTournament(tournament.id))
+          }
         >
           Начать турнир
         </Button>
@@ -47,8 +67,14 @@ export default function TournamentActions({ tournament, onRefetch }: Props) {
           color="error"
           disabled={busy}
           onClick={() => {
-            if (confirm('Завершить турнир досрочно? Действие необратимо.')) {
-              run(() => api.finishTournament(tournament.id));
+            if (
+              confirm(
+                'Завершить турнир досрочно? Действие необратимо.',
+              )
+            ) {
+              void run(() =>
+                api.finishTournament(tournament.id),
+              );
             }
           }}
         >

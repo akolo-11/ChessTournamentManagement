@@ -57,6 +57,7 @@ def _to_out(t: models.Tournament) -> schemas.TournamentOut:
     )
 
 
+
 @router.get("", response_model=list[schemas.TournamentListOut])
 def list_tournaments(db: Session = Depends(get_db)):
     tournaments = crud.list_tournaments(db)
@@ -78,6 +79,10 @@ def list_tournaments(db: Session = Depends(get_db)):
                 label=t.tc_label,
             ),
             registration_url=t.registration_url,
+            judges=[
+                schemas.UserOut.model_validate(assignment.user)
+                for assignment in t.judge_assignments
+            ],
         )
         for t in tournaments
     ]

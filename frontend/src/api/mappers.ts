@@ -1,4 +1,4 @@
-import type { Match, Player, Round, TimeControl, Tournament } from '../types';
+import type { Match, Player, Round, TimeControl, Tournament, User } from '../types';
 
 interface ApiTimeControl {
   base_minutes: number;
@@ -42,6 +42,7 @@ export interface ApiTournamentListItem {
   players_count: number;
   time_control: ApiTimeControl;
   registration_url: string | null;
+  judges?: ApiJudge[];
 }
 
 interface ApiTournament {
@@ -60,6 +61,16 @@ interface ApiTournament {
   players: ApiPlayer[];
   rounds: ApiRound[];
   registration_url: string | null;
+  judges?: ApiJudge[];
+}
+
+interface ApiJudge {
+  id: string;
+  username: string;
+  role: 'admin' | 'judge' | 'viewer';
+  full_name?: string | null;
+  organization?: string | null;
+  is_active?: boolean;
 }
 
 function mapTimeControl(tc: ApiTimeControl | undefined | null): TimeControl {
@@ -116,6 +127,14 @@ export function mapTournamentListItem(t: ApiTournamentListItem): Tournament {
     players: [],
     rounds: [],
     registrationUrl: t.registration_url ?? undefined,
+    judges: (t.judges ?? []).map(judge => ({
+      id: judge.id,
+      username: judge.username,
+      role: judge.role,
+      full_name: judge.full_name,
+      organization: judge.organization,
+      is_active: judge.is_active,
+    })),
   };
 }
 
@@ -136,5 +155,15 @@ export function mapTournament(t: ApiTournament): Tournament {
     players: t.players.map(mapPlayer),
     rounds: t.rounds.map(mapRound),
     registrationUrl: t.registration_url ?? undefined,
+    judges: (t.judges ?? []).map(
+      (judge): User => ({
+        id: judge.id,
+        username: judge.username,
+        role: judge.role,
+        full_name: judge.full_name,
+        organization: judge.organization,
+        is_active: judge.is_active,
+      }),
+    ),
   };
 }

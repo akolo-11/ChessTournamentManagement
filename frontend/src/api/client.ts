@@ -17,6 +17,22 @@ export function clearTokens() {
   localStorage.removeItem('refresh_token');
 }
 
+export interface Judge {
+  id: string;
+  username: string;
+  role: 'judge';
+  full_name: string | null;
+  organization: string | null;
+  is_active: boolean;
+}
+
+export interface CreateJudgeData {
+  username: string;
+  password: string;
+  full_name: string;
+  organization: string;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
@@ -93,7 +109,23 @@ export const api = {
   request<unknown>(`/tournaments/${tid}/rounds/${roundNumber}/pairings`, {
     method: 'POST',
   }),
-  createJudge: (data: any) => request('/auth/judges', { method: 'POST', body: JSON.stringify(data) }),
-  getJudges: () => request('/auth/judges', { method: 'GET' }), // если добавите эндпоинт списка судей на бэкенде
-  assignJudge: (tid: string, judgeId: string) => request(`/tournaments/${tid}/assign-judge`, { method: 'POST', body: JSON.stringify({ judge_id: judgeId }) }),
+  createJudge: (data: CreateJudgeData) =>
+    request<Judge>('/auth/judges', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  getJudges: () => request<Judge[]>('/auth/judges'),
+
+  assignJudge: (tournamentId: string, judgeId: string) =>
+    request(`/tournaments/${tournamentId}/assign-judge`, {
+      method: 'POST',
+      body: JSON.stringify({ judge_id: judgeId }),
+    }),
+
+  removeJudge: (tournamentId: string, judgeId: string) =>
+    request<void>(
+      `/tournaments/${tournamentId}/judges/${judgeId}`,
+      { method: 'DELETE' },
+    ),
 };

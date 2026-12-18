@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'viewer';
+export type UserRole = 'admin' | 'viewer' | 'judge';
 
 export type TournamentType = 'swiss' | 'round-robin' | 'match' | 'knockout';
 export type TournamentStatus = 'draft' | 'registration' | 'active' | 'finished';
@@ -54,4 +54,23 @@ export interface Tournament {
   rounds: Round[];
   registrationUrl?: string;
   closedEarly?: boolean;
+  judges?: User[];
 }
+
+export interface User {
+  id: string;
+  username: string;
+  role: UserRole;
+  full_name?: string | null;
+  organization?: string | null;
+  is_active?: boolean;
+}
+
+export interface CreateJudgeData {
+  username: string;
+  password: string;
+  full_name: string;
+  organization: string;
+}
+
+export type Judge = User;
